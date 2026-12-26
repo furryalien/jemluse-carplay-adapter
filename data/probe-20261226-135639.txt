@@ -1,0 +1,260 @@
+Sat Dec 26 13:56:39 2026 SSID SmartDongle-CFE9 my IP 192.168.18.77
+192.168.18.0/24 proto kernel scope link src 192.168.18.77 metric 600
+IP4.ADDRESS[1]:                         192.168.18.77/24
+IP4.GATEWAY:                            --
+IP4.ROUTE[1]:                           dst = 192.168.18.0/24, nh = 0.0.0.0, mt = 600
+IP4.DNS[1]:                             192.168.18.9
+IP4.DOMAIN[1]:                          local
+DHCP4.OPTION[1]:                        dhcp_client_identifier = 01:<laptop-mac>
+DHCP4.OPTION[2]:                        dhcp_lease_time = 864000
+DHCP4.OPTION[3]:                        dhcp_server_identifier = 192.168.18.9
+DHCP4.OPTION[4]:                        domain_name = local
+DHCP4.OPTION[5]:                        domain_name_servers = 192.168.18.9
+DHCP4.OPTION[6]:                        expiry = 1799186195
+DHCP4.OPTION[7]:                        ip_address = 192.168.18.77
+DHCP4.OPTION[8]:                        requested_broadcast_address = 1
+DHCP4.OPTION[9]:                        requested_domain_name = 1
+DHCP4.OPTION[10]:                       requested_domain_name_servers = 1
+DHCP4.OPTION[11]:                       requested_domain_search = 1
+DHCP4.OPTION[12]:                       requested_host_name = 1
+DHCP4.OPTION[13]:                       requested_interface_mtu = 1
+DHCP4.OPTION[14]:                       requested_ms_classless_static_routes = 1
+DHCP4.OPTION[15]:                       requested_nis_domain = 1
+DHCP4.OPTION[16]:                       requested_nis_servers = 1
+DHCP4.OPTION[17]:                       requested_ntp_servers = 1
+DHCP4.OPTION[18]:                       requested_rfc3442_classless_static_routes = 1
+DHCP4.OPTION[19]:                       requested_root_path = 1
+DHCP4.OPTION[20]:                       requested_routers = 1
+DHCP4.OPTION[21]:                       requested_static_routes = 1
+DHCP4.OPTION[22]:                       requested_subnet_mask = 1
+DHCP4.OPTION[23]:                       requested_time_offset = 1
+DHCP4.OPTION[24]:                       requested_wpad = 1
+DHCP4.OPTION[25]:                       routers = 0.0.0.0
+DHCP4.OPTION[26]:                       subnet_mask = 255.255.255.0
+answered ping: ['192.168.18.9', '192.168.18.77']
+neighbours:
+192.168.18.9 lladdr cc:c4:b2:04:3c:82 REACHABLE 
+  OPEN 192.168.18.9:80
+  OPEN 192.168.18.9:51466
+  192.168.18.9: checked 65535 of 65535 ports {'open': 2, 'refused': 65500, 'timeout': 33}
+
+--- 192.168.18.9:51466 plain
+HTTP/1.1 200 OK
+Server: AirTunes/320.17.6
+
+
+
+--- 192.168.18.9:80 plain
+HTTP/1.0 200 OK
+Content-Type: text/html
+ETag: "1101127680"
+Last-Modified: Mon, 29 Dec 2025 02:06:43 GMT
+Content-Length: 57651
+Connection: close
+Date: Thu, 01 Jan 1970 00:37:40 GMT
+Server: lighttpd/1.4.76
+
+<!DOCTYPE html>
+<script type = "text/javascript">
+
+var browserLanguage = navigator.language ||  navigator.userLanguage ;   
+console.log(browserLanguage); 
+function switchLang_en() {
+  var transElems = document.querySelectorAll('[data-trans-en]');
+  for (var i = 0; i < transElems.length; i++) {
+    var transText = transElems[i].getAttribute('data-trans-en');
+    transElems[i].textContent = transText;
+  }
+}
+function changeImage()
+{
+	alert(languageVar["DisplaySettingAlert"]);
+}
+
+</script>
+<html style="overflow-x: hidden;font-family: Arial,sans-serif;">
+<head>
+<meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=0.8">
+ <!--
+ <style>
+	 .weui-btn{background-color: #28713E;color: white;border: none;width: 200px; height: 50px;text-align: center;text-decoration: none;display: inline-block;font-size: 16px;margin: 4px 2px;cursor: pointer;border-radius: 25px;}
+	 .weui-btn:after{content:" ";width:200%;height:200%;position:absolute;top:0;left:0;border:1px solid rgba(0,0,0,.2);-webkit-transform:scale(.5);transform:scale(.5);-webkit-transform-origin:0 0;transform-origin:0 0;box-sizing:border-box;border-radius:10px}
+	 .weui-btn_inline{display:inline-block}.weui-btn_default{color:#000;background-color:#f8f8f8}.weui-btn_default:not(.weui-btn_disabled):visited{color:#000}.weui-btn_default:not(.weui-btn_disabled):active{color:rgba(0,0,0,.6);background-color:#dedede}.weui-btn_primary{background-color:#1b881a}.weui-btn_primary:not(.weui-btn_disabled):visited{color:#fff}.weui-btn_primary:not(.weui-btn_disabled):active{color:hsla(0,0%,100%,.6);background-color:#179b16}
+	 .weui-btn_warn{background-color:#28713E}.weui-btn_warn:not(.weui-btn_disabled):visited{color:#fff}
+	 .weui-btn_warn:not(.weui-btn_disabled):active{color:hsla(0,0%,100%,.6);background-color:#276235}
+  </style>-->
+</head>
+
+	<body style="overflow-x: hidden;font-family: Arial,sans-serif;">
+	<div id="loading" style=" display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.5);
+      z-index: 9999;
+      text-align: center;
+      padding-top: 50px;
+      font-size: 24px;
+      color: white;
+	  font-family: Arial,sans-serif;
+   background-image: url('giphy.gif');
+   background-repeat: no-repeat;
+   background-size: auto;
+   background-position: 50% 50%;">
+    <p>downloading...</p>
+  </div>
+
+	<h1 id="SysVerInfo" style="margin-left:auto;font-size: 1.5em !important;font-family: Arial;" >系统版本信息</h1>
+	<!--<img src="01.png" style="float: right;margin-right:auto;margin-top: -40px;margin-right: 30px; width:25px;height:25px;"  onclick="changeImage()" />-->
+	<hr>
+	<form>
+	<div>
+	<label id="VerNum" style="margin:auto;font-family: Arial,sans-serif;" >系统版本号</label>
+	<label id="System_Version" type="text"  onfocus="this.blur()" 
+	style="font-family: Arial,sans-serif;color:#999;
+		 border: 0px !important; bottom: auto !important; float: right !important; height: auto !important; left: auto !important; 
+		 line-height: 1.1em !important;margin-right:auto ;outline: 0px !important; overflow: visible !important; 
+		 padding: 0px 0em !important; position: static !important; right: auto !important; 
+		 top: auto !important; vertical-align: baseline !important; width: auto !important; 
+		 box-sizing: content-box !important; font-size: 1em !important; min-height: auto !important; white-space: pre !important; 
+		 background-image: none !important; background-attachment: initial !important; background-size: initial !important; 
+		 background-origin: initial !important; background-clip: initial !important; background-position: initial !important; background-repeat: initial !important;"></label>
+	</div>
+	<hr>
+	<div>
+	<label id="ProVerNum" style="margin:auto;font-family: Arial,sans-serif;" >协议版本号</label>
+	<label id="Protocol_Version" type="text"  onfocus="this.blur()" 
+	style="font-family: Arial,sans-serif;color:#999;
+		 border: 0px !important; bottom: auto !important; float: right !important; height: auto !important; left: auto !important; 
+		 line-height: 1.1em !important;margin-right:auto ;outline: 0px !important; overflow: visible !important; 
+		 padding: 0px 0em !important; position: static !important; right: auto !important; 
+		 top: auto !important; vertical-align: baseline !important; width: auto !important; 
+		 box-sizing: content-box !important; font-size: 1em !important; min-height: auto !important; white-space: pre !important; 
+		 background-image: none !important; background-attachment: initial !important; background-size: initial !important; 
+		 background-origin: initial !important; background-clip: initial !important; background-position: initial !important; background-repeat: initial !important;"></label>
+	</div>
+	</form>
+	<h1 id="Config" style="font-family: Arial,sans-serif;margin-left:auto;font-size: 1.5em !important;">设置</h1>
+	<!--<img src="01.png" style="float: left;margin-left:auto;margin-top: -45px;margin-left: 100px; width:25px;height:25px;"  onclick="changeImage()" />-->
+	<img src="01.png" style="float: right;margin-right:auto;margin-top: -40px;margin-right: 30px; width:25px;height:25px;"  onclick="changeImage()" />
+	<hr>
+	<div>
+	<label id="AudioStr" style="font-family: Arial,sans-serif;margin-left:auto;">音频流模式</label>
+	<select select onchange="audioselect()" id="audioRate_select" style="font-family: Arial,sans-serif;float: right;margin-right:auto;color:black;margin-right: 30px;
+		 border: 0px !important; 
+		 bottom: auto !important; 
+		 height: auto !important; 
+		 left: auto !important; 
+		 line-height: 1.1em !important; 
+		 outline: 0px !important; 
+		 overflow: visible !important; 
+		 padding: 0px 0em !important; 
+		 position: static !important; 
+		 right: auto !important; 
+		 top: auto !important; 
+		 vertical-align: baseline !important; 
+		 width: auto !important; 
+		 box-sizing: content-box !important; 
+		 font-size: 1em !important; 
+		 min-height: auto !important; 
+		 white-space: pre !important; 
+		 background-image: none !important; 
+		 background-attachment: initial !important; 
+		 background-size: initial !important; 
+		 background-origin: initial !important; 
+		 background-clip: initial !important; 
+		 background-position: initial !important; 
+		 background-repeat: initial !important;">
+		<option value="44100">CD(44100)</option>
+		<option value="48000">DVD(48000)</option>
+		</select>
+	</div>
+	<hr>
+	<div>
+	<label id="StartUpDel" style="font-family: Arial,sans-serif;margin-left:auto;">启动延时</label>
+	<select onchange="reset()" id="delayTimer_select" style="font-family: Arial,sans-serif;float: right;margin-right:auto;color:black;margin-right: 30px;
+		 border: 0px !important; 
+		 bottom: auto !important; 
+		 height: auto !important; 
+		 left: auto !important; 
+		 line-height: 1.1em !important; 
+		 outline: 0px !important; 
+		 overflow: visible !important; 
+		 padding: 0px 0em !important; 
+		 position: static !important; 
+		 right: auto !important; 
+		 top: auto !important; 
+		 vertical-align: baseline !important; 
+		 width: auto !important; 
+		 box-sizing: content-box !important; 
+		 font-size: 1em !important; 
+		 min-height: auto !important; 
+		 white-space: pre !important; 
+		 background-image: none !important; 
+		 background-attachment: initial !important; 
+		 background-size: initial !important; 
+		 background-origin: initial !important; 
+		 background-clip: initial !important; 
+		 background-position: initial !important; 
+		 background-repeat: initial !important;">
+		<option value="0">0s</option>
+		<option value="5">5s</option>
+		<option value="10">10s</option>
+		<option value="15">15s</option>
+		<option value="20">20s</option>
+		<option value="30">30s</option>
+		<option value="40">40s</option>
+		<option value="50">50s</option>
+		<option value="60">60s</option>
+		</select>
+	</div>
+	<hr>
+	<div>
+	<label id="WifiChannel" style="font-family: Arial,sans-serif;margin-left:auto;">热点频段</label>
+	<select onchange="reset()" id="wifi_channel_select" style="font-family: Arial,sans-serif;float: right;margin-right:auto;color:black;margin-right: 30px;
+		 border: 0px !important; 
+		 bottom: auto !important; 
+		 height: auto !important; 
+		 left: auto !important; 
+		 line-height: 1.1em !important; 
+		 outline: 0px !important; 
+		 overflow: visible !important; 
+		 padding: 0px 0em !important; 
+		 position: static !important; 
+		 right: auto !important; 
+		 top: auto !important; 
+		 vertical-align: baseline !important; 
+		 width: auto !important; 
+		 box-sizing: content-box !important; 
+		 font-size: 1em !important; 
+		 min-height: auto !important; 
+		 white-space: pre !important; 
+		 background-image: none !important; 
+		 background-attachment: initial !important; 
+		 background-size: initial !important; 
+		 background-origin: initial !important; 
+		 background-clip: initial !important; 
+		 background-position: initial !important; 
+		 background-repeat: initial !important;">
+		<option value="36">UNII-1/36/5.180GHz</option>
+		<option value="40">UNII-1/40/5.200GHz</option>
+		<option value="44">UNII-1/44/5.220GHz</option>
+		<option value="48">UNII-1/48/5.240GHz</option>
+		<option value="149">UNII-3/149/5.745GHz</option>
+		<option value="153">UNII-3/153/5.765GHz</option>
+		<option value="157">UNII-3/157/5.785GHz</option>
+		<option value="161">UNII-3/161/5.805GHz</option>
+		</select>
+	</div>
+	<hr>
+	<div>
+	<label id="DisplaySetting" style="font-family: Arial,sans-serif;margin-left:auto;">后台模式 </label>
+	<select onchange="reset()" id="showui_select" style="font-family: Arial,sans-serif;float: right;margin-right:auto;color:black;margin-right: 30px;
+		 border: 0px !important; 
+		 bot
+mDNS no replies
+SSDP no replies
+DONE in 24s
