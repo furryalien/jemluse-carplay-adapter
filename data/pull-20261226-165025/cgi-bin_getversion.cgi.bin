@@ -1,0 +1,32 @@
+Content-Type: text/html
+
+system_version:202512290958C
+
+protocol_version:20251204172451
+get_delay_timer:0
+get_wifi_channel:149
+get_manufacturer:
+Failed to read manufacturer
+get_model:
+Failed to read model
+get_srcVersion:
+Failed to read srcVersion
+get_showui:1
+get_cargps:0
+audioLatency:1000
+autoDisplay:1
+get_audiorate:
+Failed to read audioRate
+uuid:0a954c8f02c79d36a58e476f
+product_Model:
+Failed to read product_Model
+get_ledmode:
+Failed to read ledmode
+isActivate:
+Failed to read isActivate
+bluetoothPhoneMode:
+Failed to read headsetMode
+custom:suding
+
+platform:AX1800M
+

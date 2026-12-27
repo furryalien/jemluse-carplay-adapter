@@ -174,12 +174,12 @@ All under `http://192.168.18.9/cgi-bin/`. The page sends no login or token with 
 
 ### Extracting the firmware over USB or Wi-Fi
 
-The normal web and USB interfaces cannot read the firmware off the device. A full dump needs either opening the case and reading the flash chip (see the [hardware dump plan](docs/hardware-dump.md)) or the Ingenic USB boot route below.
+The normal web and USB interfaces cannot read the firmware off the device, but the **Ingenic USB boot route works and has been used to pull a full 16 MB dump of this unit** (2026-12-26) without opening the case or writing to flash. See [docs/usb-boot-dump.md](docs/usb-boot-dump.md) and [scripts/dump_firmware_usbboot.sh](scripts/dump_firmware_usbboot.sh).
 
 - **Web interface:** the firmware path is one-way. `downfile.cgi` receives a new image in chunks and `submition.cgi` installs it; nothing reads the flash or any file back out. `minizip.cgi` only zips the log folder, so it is not a back door to the firmware. There is no download, backup, export or file-read endpoint.
 - **USB, normal mode:** no extraction path. The port only presents the fake-iPhone interfaces (PTP, usbmux, NCM); there is no mass-storage or debug interface.
-- **USB, Ingenic boot mode:** a community method exists to dump the full 16 MB without opening the case [16]. The X1600 is forced into USB recovery, a recovery kernel is loaded, and a 16,777,216-byte backup is pulled over SSH (`reboot2recovery.py` -> `recov.py` -> `carlinkit_otalib backup`). Caveats: it was built for a Carlinkit Ultra / VehiConn unit, not a `suding` one, so it is unconfirmed here; and it **writes** to the device (loads a bootloader, can flash), so unlike the SPI-clip read it carries a real bricking risk.
-- **Vendor package, no case opening (done):** `check_firmware.py` listed and `downLoad` fetched the vendor package for this platform code — see [Firmware updates](#firmware-updates). It is the stock app layer, not a read of your unit: no settings or pairing data, no kernel/bootloader/Wi-Fi firmware.
+- **USB, Ingenic boot mode (done):** the full 16 MB was dumped this way without opening the case. A command injection in `submition.cgi` writes the Ingenic boot-select magic and watchdog-resets the X1600 into USB boot mode; the [CatPlay](https://github.com/catplay-labs/catplay) toolchain [16] loads a recovery kernel entirely into RAM and exposes root SSH at `192.168.51.2`; `carlinkit_otalib backup` reads the 16,777,216-byte NOR over SFTP. Nothing is written to flash (the backup is read-only; the flash step is never run), so done this way it does not brick the device. The dump confirmed the partition map: U-Boot, Linux 4.4.94 kernel, SquashFS rootfs, JFFS2 user-data. Dumps live in `dumps/` (gitignored: the JFFS2 partition holds pairing keys and settings).
+- **Vendor package, cloud copy (done):** `check_firmware.py` listed and `downLoad` fetched the vendor package for this platform code — see [Firmware updates](#firmware-updates). It is the stock app layer, not a read of your unit: no settings or pairing data, no kernel/bootloader/Wi-Fi firmware.
 
 ## Firmware updates
 
