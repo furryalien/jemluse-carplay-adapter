@@ -16,7 +16,9 @@ Research notes, captured 26 December 2026. The model name comes from the owner; 
 | Wi-Fi address block owner | Shenzhen Trolink Technology Co., Ltd. [1] |
 | Platform code | `AX1800M` |
 | Customer code | `suding` |
-| Chipset | Not confirmed; see below |
+| Processor | Ingenic X1600 family, 64 MB memory |
+| Wi-Fi/Bluetooth chip | AIC8800D80 |
+| Storage | 16 MB SPI NOR flash |
 
 ## What it is
 
@@ -39,7 +41,19 @@ The roles are inferred: "customer" suggests Suding ordered the product and someo
 
 ### Chipset
 
-`AX1800M` is a platform name, not a confirmed chip. Trolink uses "AX1800" as a CPU label without naming its maker. One retailer lists another AX1800 adapter with an Ingenic processor [11], which is a lead only. AX1800 is also a common Wi-Fi 6 speed label. Opening the case would settle it.
+From the adapter's own boot log, collected 26 December 2026:
+
+- **Processor:** Ingenic X1600 family, single core at 1.1 GHz, 64 MB memory. That amount matches the X1600E [12]. The firmware calls the machine "Ax1800", which is where `AX1800M` comes from.
+- **Wi-Fi/Bluetooth:** AIC8800D80. It runs as Wi-Fi 5; the log shows Wi-Fi 6 off, so "AX1800" is not a Wi-Fi 6 rating here.
+- **System:** Linux 4.4.94, built 29 December 2025, 10:06 China time.
+- **Storage:** 16 MB SPI NOR flash:
+
+| Start | End | Partition |
+|---|---|---|
+| `0x000000` | `0x020000` | uboot |
+| `0x020000` | `0x320000` | kernel |
+| `0x320000` | `0xca0000` | rootfs (squashfs, read-only) |
+| `0xca0000` | `0x1000000` | userdata (settings, pairing data, logs) |
 
 ## Settings
 
@@ -87,7 +101,28 @@ Before unplugging, once it is safe to stop, turn the iPhone's Wi-Fi and Bluetoot
 - **CarPlay returns:** probably the wireless link. Stay on step 1.
 - **Only replugging works:** suspect power, heat or the adapter hanging. Go to steps 2 and 3.
 
+### What the logs show so far
+
+The adapter keeps logs from its last five starts. Three were in the car and two on the laptop. Only one car log includes a phone connection:
+
+| Time since power-on | Event |
+|---|---|
+| 0:13 | iPhone connected; CarPlay started normally on channel 48 |
+| 25:34 | The **car** took back the screen, then the audio a second later |
+| 26:09 | The iPhone left the adapter's Wi-Fi |
+| 26:17 | CarPlay reconnected by itself |
+| 26:22 | The car took back the screen again; the log ends here |
+
+- This could simply be the end of a trip or someone switching to the car's own screen. It is not proof of a mid-drive drop.
+- The session summary reported no lost packets. No crash, restart or overheating message was found, but the adapter may not log heat or power problems.
+- In this case the adapter recovered without being unplugged.
+
+**The logs miss the final moments.** The main log is saved in chunks: when collected, it was about 30 minutes behind. Unplugging the adapter loses whatever was not yet saved, so a drop followed by a replug will usually leave no trace. To catch one, leave the adapter powered and run `scripts/fetch_logs.py` from a laptop before unplugging. The Wi-Fi log appeared up to date even though the main log was not.
+
 ### 1. Wi-Fi channel
+
+**Status:** the latest log shows the adapter now running on channel 149 (5745 MHz).
+
 
 1. Join `SmartDongle-CFE9` and open `http://192.168.18.9`.
 2. Change the channel from 48 to **149**. It saves immediately.
@@ -129,13 +164,21 @@ All under `http://192.168.18.9/cgi-bin/`. The page sends no login or token with 
 | Endpoint | Purpose | Changes the device? |
 |---|---|---|
 | `getversion.cgi` | Versions, settings, platform, customer code, car details, serial | No |
-| `minizip.cgi?logID=` | Returns a zip of logs | Not known to |
+| `minizip.cgi?logID=` | Returns a zip of logs | Writes a zip to its own storage (about 100 KB); not known whether it is deleted, so avoid fetching often |
 | `setprop.cgi`, `audioselect.cgi`, `showui.cgi` | Save settings | Yes |
 | `switch_p2p.cgi` | Switches Wi-Fi mode (button shown only on Android) | Yes |
 | `factoryreset.cgi` | Factory reset | Yes |
 | `downfile.cgi` | Receives firmware in 10 KB pieces | **Yes** |
 | `submition.cgi?filename=` | Installs the uploaded firmware | **Yes** |
 | `reboot.cgi` | Restarts it | Yes |
+
+### Extracting the firmware over USB or Wi-Fi
+
+Neither interface can read the firmware off the device. Opening the case and reading the flash chip (see the [hardware dump plan](docs/hardware-dump.md)) remains the only way to dump what is actually on this unit.
+
+- **Web interface:** the firmware path is one-way. `downfile.cgi` receives a new image in chunks and `submition.cgi` installs it; nothing reads the flash or any file back out. `minizip.cgi` only zips the log folder, so it is not a back door to the firmware. There is no download, backup, export or file-read endpoint.
+- **USB:** no extraction path. The port only presents the fake-iPhone interfaces (PTP, usbmux, NCM); there is no mass-storage or debug interface. The Ingenic X1600 may have a USB boot/recovery ROM, but that is unverified, needs a trigger inside the case, and no confirmed read-only tool for it has been found.
+- **Closest substitute, no case opening:** `check_firmware.py` can list, and the server's `downLoad` endpoint can fetch, the vendor's firmware package for this platform code. That is a copy from the cloud server, not a read of your unit: it lacks your settings and pairing data and may be encrypted.
 
 ## Firmware updates
 
@@ -163,9 +206,9 @@ Practical advice: leave the problem form alone, don't update without a reason, a
 
 ## Open questions
 
-- The actual processor and operating system.
+- The exact flash chip and its voltage. See the [hardware dump plan](docs/hardware-dump.md).
 - Whether newer firmware exists.
-- What the adapter logs contain.
+- What the logs show during a real mid-drive drop.
 - What the car details look like after use in a car. Manufacturer, model and version were all unset in this capture.
 
 ## Files
@@ -180,6 +223,9 @@ Practical advice: leave the problem form alone, don't update without a reason, a
 | `scripts/probe_dongle.py` | Finds the adapter, scans its ports, reads front pages |
 | `scripts/capture_settings.py` | Saves the page, translations and current values |
 | `scripts/check_firmware.py` | Asks the maker's update server which versions it offers. Not yet run against the real server. |
+| `scripts/fetch_logs.py` | Saves the adapter's log archive locally. Git ignores the results: they contain phone and car identifiers. |
+| `scripts/dump_flash.py` | Reads an SPI NOR flash chip with `flashrom` and verifies the copies. Not yet run on hardware. |
+| `docs/hardware-dump.md` | Plan for dumping the firmware |
 
 The first two scripts are read-only, wait up to 30 minutes for you to join `SmartDongle-CFE9`, and write to `data/`. `check_firmware.py` runs on normal Wi-Fi instead; it contacts a server in China over plain HTTP but downloads no firmware. Use `--dry-run` to see the request without sending it. Run with `python3 scripts/capture_settings.py`.
 
@@ -196,3 +242,4 @@ The first two scripts are read-only, wait up to 30 minutes for you to join `Smar
 9. [FCC grantee 2BD3L, Shenzhen Suding Technology](https://fccid.io/2BD3L) (the list may be incomplete)
 10. [Trolink CarPlay adapters](https://www.trolinkiot.com/carplay-adapter/), for example [B17](https://trolinkiot.com/products/2649.html)
 11. [Amkette Drive adapter](https://www.amkette.com/products/drive-wireless-carplay-android-auto-adapter) (seen in search results only)
+12. [Lumissil X1600/X1600E datasheet](https://www.mouser.lt/datasheet/2/198/X1600_X1600E_DS-3196268.pdf) (memory sizes from search results only)

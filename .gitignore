@@ -1,0 +1,4 @@
+# May contain pairing keys, personal data or the maker's firmware
+data/logs-*/
+dumps/
+__pycache__/
