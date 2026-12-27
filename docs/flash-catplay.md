@@ -21,7 +21,7 @@ Unlike the dump (read-only), this **writes to NOR**. That is the real change in 
 
 ## Decision gates (settle these BEFORE any write)
 
-1. **Vehicle / phone compatibility.** CatPlay is a CarPlay2Air reimplementation, not the stock stack. Check its car-compatibility table and iOS support against your actual car and phone first (it does **not** support CarPlay Ultra; it was tested on iOS 26+). If your car isn't covered, stop — flashing won't help.
+1. **Vehicle / phone compatibility — checked 2026-12-26: amber, leaning green.** The target car (from the dump's user-data) is a **VAG car with an MIB2 head unit**, paired with a **recent iPhone**. CatPlay doesn't list this exact head unit explicitly, but lists two other VAG **MIB2** units — SEAT Leon (TechniSat MIB2) and Audi/Porsche (HARMAN MIB2) — as fully compatible, "Issues: None", no caveats; yours is the same MIB2 class with a different supplier. The dongle already does CarPlay in this car on stock firmware, and the OMKE project ran CarPlay on an Audi MIB with this same `suding` dongle. So **probably compatible, not guaranteed** — CatPlay warns some cars simply aren't detected. Confirm the iPhone is on **iOS 26+** before flashing. CarPlay Ultra is not supported (irrelevant here). If it turns out incompatible the failure is benign (no detection) and you roll back to the stock dump.
 2. **Accept data loss.** A full flash wipes the stock firmware and your stored pairing/settings (`Client.privatekey`, `Keychains/default.keychain`, `property/*`). CarPlay will need to be re-paired. (We hold a copy in the dump, but it belongs to the stock stack, not CatPlay.)
 3. **Accept the brick-recovery tradeoff.** The appeal of this dongle was "no case opening." Flashing changes that: the worst-case recovery (a bad bootloader write) can require opening the case (see Recoverability tier 3). If that's unacceptable, don't flash.
 4. **Backups verified.** Re-check the stock dump's sha256 matches the value above before starting.
@@ -73,7 +73,7 @@ Prerequisites are identical to the dump (CatPlay bundle extracted, Python env wi
 - **Is our raw dump directly flashable?** — **Resolved: yes.** `.c2aflash` is a raw 16 MiB NOR image (see "Verified" above); the dump is the same object class and flashes the same way.
 - **OTA vs full image** — **Resolved:** use the full `.c2aflash` for stock→CatPlay; `.c2aota` is the packaged update route (different structure, 12.3 MB).
 - **Does `carlinkit_otalib flash` write the bootloader region?** — **Resolved: yes.** The SPL sits at offset 0 of the raw image, so a full flash rewrites the bootloader. **Tier-3 risk is therefore real** — an interrupted write can corrupt the bootloader and force the hardware BootROM trigger (case opening). Flash on AC power, don't interrupt.
-- **CatPlay car/iOS support for your vehicle** — **still open** (decision gate 1): needs checking CatPlay's compatibility table against your actual car/phone. The only remaining blocker before a go decision.
+- **CatPlay car/iOS support for your vehicle** — **checked: probably compatible** (VAG MIB2 head unit — same class as the listed SEAT/Audi MIB2 units; dongle already works in-car on stock). Not an explicit listed match, so it's a good bet rather than a guarantee; failure mode is benign + reversible. Remaining action: confirm the iPhone is on iOS 26+. See decision gate 1.
 
 ---
 
