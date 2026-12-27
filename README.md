@@ -174,11 +174,12 @@ All under `http://192.168.18.9/cgi-bin/`. The page sends no login or token with 
 
 ### Extracting the firmware over USB or Wi-Fi
 
-Neither interface can read the firmware off the device. Opening the case and reading the flash chip (see the [hardware dump plan](docs/hardware-dump.md)) remains the only way to dump what is actually on this unit.
+The normal web and USB interfaces cannot read the firmware off the device. A full dump needs either opening the case and reading the flash chip (see the [hardware dump plan](docs/hardware-dump.md)) or the Ingenic USB boot route below.
 
 - **Web interface:** the firmware path is one-way. `downfile.cgi` receives a new image in chunks and `submition.cgi` installs it; nothing reads the flash or any file back out. `minizip.cgi` only zips the log folder, so it is not a back door to the firmware. There is no download, backup, export or file-read endpoint.
-- **USB:** no extraction path. The port only presents the fake-iPhone interfaces (PTP, usbmux, NCM); there is no mass-storage or debug interface. The Ingenic X1600 may have a USB boot/recovery ROM, but that is unverified, needs a trigger inside the case, and no confirmed read-only tool for it has been found.
-- **Closest substitute, no case opening:** `check_firmware.py` can list, and the server's `downLoad` endpoint can fetch, the vendor's firmware package for this platform code. That is a copy from the cloud server, not a read of your unit: it lacks your settings and pairing data and may be encrypted.
+- **USB, normal mode:** no extraction path. The port only presents the fake-iPhone interfaces (PTP, usbmux, NCM); there is no mass-storage or debug interface.
+- **USB, Ingenic boot mode:** a community method exists to dump the full 16 MB without opening the case [16]. The X1600 is forced into USB recovery, a recovery kernel is loaded, and a 16,777,216-byte backup is pulled over SSH (`reboot2recovery.py` -> `recov.py` -> `carlinkit_otalib backup`). Caveats: it was built for a Carlinkit Ultra / VehiConn unit, not a `suding` one, so it is unconfirmed here; and it **writes** to the device (loads a bootloader, can flash), so unlike the SPI-clip read it carries a real bricking risk.
+- **Vendor package, no case opening (done):** `check_firmware.py` listed and `downLoad` fetched the vendor package for this platform code — see [Firmware updates](#firmware-updates). It is the stock app layer, not a read of your unit: no settings or pairing data, no kernel/bootloader/Wi-Fi firmware.
 
 ## Firmware updates
 
@@ -186,7 +187,7 @@ The browser, not the adapter, talks to the update server at `http://120.79.59.57
 
 **"Already the latest version" is not reliable.** It is the page's default text, shown even if the update check never ran. A laptop on the adapter's Wi-Fi has no internet route through it, so the check probably failed. A phone with mobile data may reach both. The adapter's help text tells Android users to press "Switch P2P" first.
 
-The page asks the server for firmware using the platform and customer codes (`AX1800M`, `suding`). That query has not been made from here.
+**The vendor package has been downloaded and inspected** (26 December 2026). Querying the server with the codes `AX1800M` / `suding` returned one build, `ax_202610081657` (8 October 2026, newer than the installed December 2025 build), md5 `fa902131b3c7a11fdd00012b8baceb5a` (verified). It is a **1.77 MB tar archive**, not a full flash image: five MIPS userspace files — the `sdDongle` CarPlay app and `libSdAuto/Common/Utils/SampleRate.so`. `submition.cgi` installs it with `tar -xvf ... -C /usr/data/lib/` [13], so it replaces only the application layer, leaving the kernel, bootloader, Wi-Fi firmware and settings untouched. The file is kept locally under `data/firmware/` (gitignored) and was not installed.
 
 **Don't update a working adapter.** A manual for a similar SmartDongle gives the same advice [5]. No recovery method is known if an update fails.
 
@@ -203,6 +204,16 @@ From reading the page's code; none of this was tested against the device.
 Related work on other adapters: Ohio State's "CarPlay at Risk" paper [6], and a write-up on gaining root on a $50 dongle [7]. Only search summaries of these were read, not the full texts.
 
 Practical advice: leave the problem form alone, don't update without a reason, and unplug the adapter when parked if the default password worries you.
+
+## Related projects
+
+This is a generic platform (Ingenic X1600 + AIC8800D80, vendor code `AX1800M` / `suding`) sold under several names, with active community work:
+
+- **OMKE/wireless-carplay-virtual-cockpit** [13] — the closest match: same `AX1800M` / `suding` device, same `ax_*.tar` layout (`sdDongle` + `libSd*.so`), same update endpoints. Its purpose (CarPlay maps on an Audi cockpit) differs, but its `flash.py` confirms the update mechanism exactly: `getversion.cgi` -> `downfile.cgi` (10 KiB chunks; first chunk `name.0`, middle `name.1`, last `name:<md5>.2`) -> `submition.cgi?filename=` -> `reboot.cgi`, with no signature or login. It publishes a stock `ax_202609051445.tar` (the version before ours) and uses host `192.168.200.1` (ours is `192.168.18.9`). MIT-licensed.
+- **catplay-labs/catplay** and **catplay-firmware** [14][15] — open-source (Rust + Yocto) replacement CarPlay firmware. Lists this exact chip as a **stable** port, vendor ID `AX1800M`, marketed as the Carlinkit Mini Ultra. Could replace the stock software entirely; flashed with its own `wizard.py`.
+- **ludwig-v/wireless-carplay-dongle-reverse-engineering** [16] — the reverse-engineering hub; discussion #230 documents the Ingenic X1600 USB-boot dump/recovery method noted above.
+
+Nothing names `suding` except OMKE (as the vendor string). None of these tools has been run here.
 
 ## Open questions
 
@@ -243,3 +254,7 @@ The first two scripts are read-only, wait up to 30 minutes for you to join `Smar
 10. [Trolink CarPlay adapters](https://www.trolinkiot.com/carplay-adapter/), for example [B17](https://trolinkiot.com/products/2649.html)
 11. [Amkette Drive adapter](https://www.amkette.com/products/drive-wireless-carplay-android-auto-adapter) (seen in search results only)
 12. [Lumissil X1600/X1600E datasheet](https://www.mouser.lt/datasheet/2/198/X1600_X1600E_DS-3196268.pdf) (memory sizes from search results only)
+13. [OMKE/wireless-carplay-virtual-cockpit](https://github.com/OMKE/wireless-carplay-virtual-cockpit) (same AX1800M/suding device; flash.py and HOW_IT_WORKS.md)
+14. [catplay-labs/catplay](https://github.com/catplay-labs/catplay) (open CarPlay firmware; X1600/AIC8800D80 = AX1800M listed stable)
+15. [catplay-labs/catplay-firmware](https://github.com/catplay-labs/catplay-firmware)
+16. [ludwig-v reverse-engineering, discussion #230](https://github.com/ludwig-v/wireless-carplay-dongle-reverse-engineering/discussions/230) (Ingenic X1600 USB-boot dump)
